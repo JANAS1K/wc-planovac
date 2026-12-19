@@ -117,6 +117,53 @@
       background: var(--red);
     }
 
+    /* Logged-in User Bar */
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .user-label {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .user-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .btn-logout {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-logout:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
     /* Cards */
     .card {
       background: var(--surface);
@@ -224,6 +271,18 @@
       flex-wrap: wrap;
     }
 
+    .status-lock-note {
+      font-size: 12px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     /* Buttons */
     button {
       font-family: inherit;
@@ -287,16 +346,28 @@
       font-weight: 600;
     }
 
-    /* Member Picker */
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* Member Picker (on Login Screen) */
     .members-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
     }
 
     .member-btn {
-      padding: 11px 8px;
+      padding: 11px 6px;
       border-radius: 12px;
       background: var(--surface-2);
       border: 1.5px solid var(--border);
@@ -305,7 +376,7 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
     }
 
@@ -323,6 +394,7 @@
       font-size: 14px;
       font-weight: 800;
       color: #0b1120;
+      flex-shrink: 0;
     }
 
     /* Inputs & Date Switcher */
@@ -384,6 +456,14 @@
 
     input:focus {
       border-color: var(--accent);
+    }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 0.35em;
+      font-size: 22px !important;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .time-wrap {
@@ -549,6 +629,11 @@
       color: #fca5a5;
     }
 
+    .badge.mine {
+      background: rgba(255, 107, 26, 0.16);
+      color: #fdba74;
+    }
+
     .empty-state {
       text-align: center;
       padding: 20px 10px;
@@ -625,8 +710,8 @@
       color: #fecaca;
     }
 
-    /* Optional PIN overlay */
-    .pin-overlay {
+    /* Login Overlay */
+    .login-overlay {
       position: fixed;
       inset: 0;
       background: var(--bg);
@@ -637,27 +722,28 @@
       z-index: 200;
     }
 
-    .pin-overlay.show {
+    .login-overlay.show {
       display: flex;
     }
 
-    .pin-box {
+    .login-box {
       width: 100%;
-      max-width: 340px;
+      max-width: 380px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 26px 20px;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .pin-error {
+    .login-error {
       color: #fca5a5;
       font-size: 13px;
       min-height: 18px;
+      margin-top: -6px;
     }
 
     .footer-note {
@@ -669,19 +755,36 @@
   </style>
 </head>
 <body>
-  <!-- Voliteľný PIN zámok (ak si nastavíš HOUSEHOLD_PIN dole v skripte) -->
-  <div id="pinOverlay" class="pin-overlay">
-    <form id="pinForm" class="pin-box">
-      <div style="font-size: 38px;">🚽</div>
-      <h2 style="margin: 0; font-size: 20px;">Domáci WC vstup</h2>
-      <p style="margin: 0; font-size: 13px; color: var(--muted);">Zadaj domáci PIN pre prístup do rozvrhu.</p>
-      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN kód" autocomplete="off" />
-      <div id="pinError" class="pin-error"></div>
-      <button type="submit" class="btn btn-primary">Odomknúť</button>
+  <!-- Prihlasovanie do účtu -->
+  <div id="loginOverlay" class="login-overlay show">
+    <form id="loginForm" class="login-box">
+      <div style="font-size: 40px; line-height: 1;">🚽</div>
+      <div>
+        <h2 style="margin: 0; font-size: 22px; letter-spacing: -0.02em;">WC Plánovač</h2>
+        <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">Vyber svoj účet a zadaj 4-miestny kód.</p>
+      </div>
+
+      <div id="loginMemberPicker" class="members-grid"></div>
+
+      <input
+        id="loginPinInput"
+        class="pin-input"
+        type="password"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        maxlength="4"
+        placeholder="••••"
+        autocomplete="off"
+        aria-label="4-miestny prihlasovací kód"
+      />
+
+      <div id="loginError" class="login-error"></div>
+      <button type="submit" class="btn btn-primary">Prihlásiť sa</button>
     </form>
   </div>
 
-  <main class="app">
+  <!-- Hlavná aplikácia -->
+  <main id="appRoot" class="app" style="display: none;">
     <header class="header">
       <div class="brand">
         <div class="brand-icon">🚽</div>
@@ -695,6 +798,17 @@
         <span id="syncText">Pripájam...</span>
       </div>
     </header>
+
+    <div class="user-bar">
+      <div class="user-info">
+        <span id="userAvatar" class="avatar" style="width: 34px; height: 34px;">?</span>
+        <div>
+          <div class="user-label">Prihlásený účet</div>
+          <div id="userName" class="user-name">—</div>
+        </div>
+      </div>
+      <button type="button" id="logoutBtn" class="btn-logout">Odhlásiť sa</button>
+    </div>
 
     <div id="configNotice" class="notice"></div>
 
@@ -717,8 +831,6 @@
         <span>Nová rezervácia</span>
         <span class="activity-pill">💩 Sranie</span>
       </div>
-
-      <div id="memberPicker" class="members-grid"></div>
 
       <form id="bookingForm">
         <div class="field-row">
@@ -811,7 +923,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     // =========================================================================
-    // 1. NASTAVENIA — TVOJA FIREBASE KONFIGURÁCIA
+    // 1. NASTAVENIA — TVOJA FIREBASE KONFIGURÁCIA A ÚČTY
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyDBA3iRWNuQVBnN_vFpHJ5YvX057s77bwk",
@@ -823,16 +935,13 @@
       appId: "1:689431512818:web:bd486d554de41829c9f26b"
     };
 
-    // Voliteľný domáci PIN (ak necháš prázdne "", stránka sa otvorí bez PINu)
-    const HOUSEHOLD_PIN = "";
-
     const ACTIVITY = "Sranie";
     const MAX_DURATION_MIN = 120;
 
     const MEMBERS = [
-      { name: "Matias", initial: "M", color: "#38bdf8" },
-      { name: "Sebastián", initial: "S", color: "#ff6b1a" },
-      { name: "Andrea", initial: "A", color: "#c084fc" }
+      { name: "Matias", initial: "M", color: "#38bdf8", pin: "8409" },
+      { name: "Sebastián", initial: "S", color: "#ff6b1a", pin: "2729" },
+      { name: "Andrea", initial: "A", color: "#c084fc", pin: "4944" }
     ];
 
     const MEMBER_COLORS = Object.fromEntries(MEMBERS.map((m) => [m.name, m.color]));
@@ -842,6 +951,15 @@
     // 2. STAV APLIKÁCIE A POMOCNÉ FUNKCIE
     // =========================================================================
     const els = {
+      loginOverlay: document.getElementById("loginOverlay"),
+      loginForm: document.getElementById("loginForm"),
+      loginMemberPicker: document.getElementById("loginMemberPicker"),
+      loginPinInput: document.getElementById("loginPinInput"),
+      loginError: document.getElementById("loginError"),
+      appRoot: document.getElementById("appRoot"),
+      userAvatar: document.getElementById("userAvatar"),
+      userName: document.getElementById("userName"),
+      logoutBtn: document.getElementById("logoutBtn"),
       syncDot: document.getElementById("syncDot"),
       syncText: document.getElementById("syncText"),
       configNotice: document.getElementById("configNotice"),
@@ -851,7 +969,6 @@
       statusSub: document.getElementById("statusSub"),
       countdownBox: document.getElementById("countdownBox"),
       statusActions: document.getElementById("statusActions"),
-      memberPicker: document.getElementById("memberPicker"),
       bookingForm: document.getElementById("bookingForm"),
       formDate: document.getElementById("formDate"),
       formTime: document.getElementById("formTime"),
@@ -868,24 +985,23 @@
       timelineBar: document.getElementById("timelineBar"),
       bookingsList: document.getElementById("bookingsList"),
       statsList: document.getElementById("statsList"),
-      toast: document.getElementById("toast"),
-      pinOverlay: document.getElementById("pinOverlay"),
-      pinForm: document.getElementById("pinForm"),
-      pinInput: document.getElementById("pinInput"),
-      pinError: document.getElementById("pinError")
+      toast: document.getElementById("toast")
     };
 
-    let selectedMember = localStorage.getItem("wc_member") || MEMBERS[0].name;
-    if (!MEMBER_COLORS[selectedMember]) selectedMember = MEMBERS[0].name;
-
+    let currentUser = null;
+    let loginSelectedMember = MEMBERS[0].name;
     let selectedDate = toDateInputValue(new Date());
     let bookingsMap = {};
     let db = null;
     let bookingsRef = null;
-    let isConfigured = false;
+    let unsubscribeBookings = null;
     let isSubmitting = false;
     let lastStatusSignature = "";
     let toastTimer = null;
+
+    function findMember(name) {
+      return MEMBERS.find((m) => m.name === name) || null;
+    }
 
     function toDateInputValue(d) {
       const y = d.getFullYear();
@@ -973,67 +1089,121 @@
     }
 
     // =========================================================================
-    // 3. VOLITEĽNÝ PIN ZÁMOK
+    // 3. PRIHLASOVANIE A SPRÁVA ÚČTU
     // =========================================================================
-    function initPinGate() {
-      if (!HOUSEHOLD_PIN) return;
-      if (localStorage.getItem("wc_pin_ok") === HOUSEHOLD_PIN) return;
+    function renderLoginMembers() {
+      els.loginMemberPicker.innerHTML = MEMBERS.map((m) => {
+        const selected = m.name === loginSelectedMember ? "selected" : "";
+        return `
+          <button type="button" class="member-btn ${selected}" data-login-member="${escapeHtml(m.name)}">
+            <span class="avatar" style="background:${m.color}">${escapeHtml(m.initial)}</span>
+            <span>${escapeHtml(m.name)}</span>
+          </button>
+        `;
+      }).join("");
+    }
 
-      els.pinOverlay.classList.add("show");
-      els.pinForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (els.pinInput.value.trim() === HOUSEHOLD_PIN) {
-          localStorage.setItem("wc_pin_ok", HOUSEHOLD_PIN);
-          els.pinOverlay.classList.remove("show");
-          els.pinError.textContent = "";
-        } else {
-          els.pinError.textContent = "Nesprávny PIN.";
-          els.pinInput.value = "";
-          els.pinInput.focus();
-        }
-      });
+    function showLoginScreen() {
+      els.appRoot.style.display = "none";
+      els.loginOverlay.classList.add("show");
+      const last = localStorage.getItem("wc_last_member");
+      loginSelectedMember = findMember(last) ? last : MEMBERS[0].name;
+      els.loginPinInput.value = "";
+      els.loginError.textContent = "";
+      renderLoginMembers();
+    }
+
+    function loginWithSession(memberName) {
+      currentUser = memberName;
+      localStorage.setItem("wc_last_member", memberName);
+      els.loginOverlay.classList.remove("show");
+      els.appRoot.style.display = "flex";
+      els.formTime.value = toTimeInputValue(new Date());
+      lastStatusSignature = "";
+      renderAll();
+      subscribeToBookings();
+    }
+
+    function checkSavedSession() {
+      const savedMember = localStorage.getItem("wc_auth_member");
+      const savedPin = localStorage.getItem("wc_auth_pin");
+      const m = findMember(savedMember);
+      if (m && m.pin === savedPin) {
+        loginWithSession(m.name);
+      } else {
+        localStorage.removeItem("wc_auth_member");
+        localStorage.removeItem("wc_auth_pin");
+        showLoginScreen();
+      }
+    }
+
+    function logout() {
+      if (unsubscribeBookings) {
+        unsubscribeBookings();
+        unsubscribeBookings = null;
+      }
+      localStorage.removeItem("wc_auth_member");
+      localStorage.removeItem("wc_auth_pin");
+      currentUser = null;
+      bookingsMap = {};
+      lastStatusSignature = "";
+      showLoginScreen();
     }
 
     // =========================================================================
     // 4. FIREBASE PRIPOJENIE A OPERÁCIE
     // =========================================================================
-    function initFirebase() {
+    function ensureFirebaseInit() {
+      if (db && bookingsRef) return true;
       try {
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
         bookingsRef = ref(db, "bookings");
-        isConfigured = true;
-
-        onValue(
-          bookingsRef,
-          (snapshot) => {
-            bookingsMap = snapshot.val() || {};
-            els.syncDot.className = "dot live";
-            els.syncText.textContent = "Naživo";
-            els.configNotice.className = "notice";
-            renderAll();
-          },
-          (error) => {
-            els.syncDot.className = "dot error";
-            els.syncText.textContent = "Chyba";
-            const msg =
-              error?.code === "PERMISSION_DENIED"
-                ? "Prístup do databázy zamietnutý. Skontroluj záložku Rules v Firebase Realtime Database."
-                : "Nepodarilo sa spojiť s Firebase: " + (error?.message || error?.code);
-            els.configNotice.textContent = msg;
-            els.configNotice.className = "notice show error";
-          }
-        );
+        return true;
       } catch (err) {
         els.syncDot.className = "dot error";
         els.syncText.textContent = "Chyba";
         els.configNotice.textContent = "Chyba konfigurácie Firebase: " + (err?.message || err);
         els.configNotice.className = "notice show error";
+        return false;
       }
     }
 
+    function subscribeToBookings() {
+      if (!ensureFirebaseInit()) return;
+      if (unsubscribeBookings) unsubscribeBookings();
+
+      els.syncDot.className = "dot";
+      els.syncText.textContent = "Pripájam...";
+
+      unsubscribeBookings = onValue(
+        bookingsRef,
+        (snapshot) => {
+          bookingsMap = snapshot.val() || {};
+          els.syncDot.className = "dot live";
+          els.syncText.textContent = "Naživo";
+          els.configNotice.className = "notice";
+          renderAll();
+        },
+        (error) => {
+          els.syncDot.className = "dot error";
+          els.syncText.textContent = "Chyba";
+          const msg =
+            error?.code === "PERMISSION_DENIED"
+              ? "Prístup do databázy zamietnutý. Skontroluj záložku Rules v Firebase Realtime Database."
+              : "Nepodarilo sa spojiť s Firebase: " + (error?.message || error?.code);
+          els.configNotice.textContent = msg;
+          els.configNotice.className = "notice show error";
+        }
+      );
+    }
+
     async function createBooking(startMs, endMs, noteText) {
-      if (!isConfigured || !bookingsRef) {
+      if (!currentUser) {
+        showToast("Najprv sa prihlás do svojho účtu.", "error");
+        return false;
+      }
+      if (!bookingsRef) {
         showToast("Databáza nie je pripojená.", "error");
         return false;
       }
@@ -1051,7 +1221,7 @@
 
       const newId = "r_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
       const record = {
-        member: selectedMember,
+        member: currentUser,
         activity: ACTIVITY,
         start: startMs,
         end: endMs,
@@ -1090,7 +1260,7 @@
           return false;
         }
 
-        showToast(`Rezervované pre ${selectedMember}: ${fmtTime(startMs)} – ${fmtTime(endMs)}`, "success");
+        showToast(`Rezervované pre ${currentUser}: ${fmtTime(startMs)} – ${fmtTime(endMs)}`, "success");
         els.noteInput.value = "";
         return true;
       } catch (err) {
@@ -1104,9 +1274,13 @@
     }
 
     async function releaseBooking(id) {
-      if (!db) return;
+      if (!db || !currentUser) return;
       const target = bookingsMap[id];
       if (!target) return;
+      if (target.member !== currentUser) {
+        showToast(`Túto rezerváciu môže uvoľniť iba ${target.member}.`, "error");
+        return;
+      }
       const now = Date.now();
 
       try {
@@ -1123,7 +1297,13 @@
     }
 
     async function deleteBooking(id) {
-      if (!db) return;
+      if (!db || !currentUser) return;
+      const target = bookingsMap[id];
+      if (!target) return;
+      if (target.member !== currentUser) {
+        showToast(`Túto rezerváciu môže zmazať iba ${target.member}.`, "error");
+        return;
+      }
       try {
         await remove(ref(db, `bookings/${id}`));
         showToast("Rezervácia odstránená.", "success");
@@ -1133,7 +1313,13 @@
     }
 
     async function extendBooking(id, extraMinutes) {
-      if (!bookingsRef) return;
+      if (!bookingsRef || !currentUser) return;
+      const targetCheck = bookingsMap[id];
+      if (!targetCheck || targetCheck.member !== currentUser) {
+        showToast("Predĺžiť môžeš iba vlastnú rezerváciu.", "error");
+        return;
+      }
+
       const extraMs = extraMinutes * 60000;
       let errMsg = null;
 
@@ -1146,6 +1332,10 @@
             const target = data[id];
             if (!target) {
               errMsg = "Rezervácia už neexistuje.";
+              return;
+            }
+            if (target.member !== currentUser) {
+              errMsg = `Túto rezerváciu môže upraviť iba ${target.member}.`;
               return;
             }
             const newEnd = target.end + extraMs;
@@ -1179,16 +1369,13 @@
     // =========================================================================
     // 5. VYKRESĽOVANIE UI
     // =========================================================================
-    function renderMembers() {
-      els.memberPicker.innerHTML = MEMBERS.map((m) => {
-        const selected = m.name === selectedMember ? "selected" : "";
-        return `
-          <button type="button" class="member-btn ${selected}" data-member="${escapeHtml(m.name)}">
-            <span class="avatar" style="background:${m.color}">${escapeHtml(m.initial)}</span>
-            <span>${escapeHtml(m.name)}</span>
-          </button>
-        `;
-      }).join("");
+    function renderUserHeader() {
+      const m = findMember(currentUser);
+      if (!m) return;
+      els.userAvatar.style.background = m.color;
+      els.userAvatar.textContent = m.initial;
+      els.userName.textContent = m.name;
+      els.submitBtn.textContent = `Rezervovať Sranie (${m.name})`;
     }
 
     function syncDateControls() {
@@ -1211,12 +1398,13 @@
     }
 
     function updateLiveStatus(force = false) {
+      if (!currentUser) return;
       const now = Date.now();
       const all = getAllBookingsSorted();
       const current = all.find((b) => b.start <= now && b.end > now);
       const next = all.find((b) => b.start > now);
 
-      const sig = `${current?.id || "none"}|${current?.end || 0}|${next?.id || "none"}|${next?.start || 0}`;
+      const sig = `${currentUser}|${current?.id || "none"}|${current?.member || ""}|${current?.end || 0}|${current?.note || ""}|${next?.id || "none"}|${next?.start || 0}`;
 
       if (current) {
         els.countdownBox.style.display = "block";
@@ -1230,15 +1418,22 @@
       lastStatusSignature = sig;
 
       if (current) {
+        const isMine = current.member === currentUser;
         els.statusCard.className = "card status-card busy";
         els.statusLabel.textContent = "PRÁVE OBSADENÉ";
         els.statusMain.textContent = `${current.member} · ${current.activity}`;
         els.statusSub.textContent =
           `Do ${fmtTime(current.end)}` + (current.note ? ` · „${current.note}“` : "");
-        els.statusActions.innerHTML = `
-          <button type="button" class="btn btn-success" data-action="release" data-id="${escapeHtml(current.id)}">✓ Hotovo / Uvoľniť hneď</button>
-          <button type="button" class="btn btn-secondary" data-action="extend" data-id="${escapeHtml(current.id)}">+5 min</button>
-        `;
+        if (isMine) {
+          els.statusActions.innerHTML = `
+            <button type="button" class="btn btn-success" data-action="release" data-id="${escapeHtml(current.id)}">✓ Hotovo / Uvoľniť hneď</button>
+            <button type="button" class="btn btn-secondary" data-action="extend" data-id="${escapeHtml(current.id)}">+5 min</button>
+          `;
+        } else {
+          els.statusActions.innerHTML = `
+            <span class="status-lock-note">🔒 Uvoľniť alebo predĺžiť môže iba ${escapeHtml(current.member)}</span>
+          `;
+        }
       } else {
         els.statusCard.className = "card status-card free";
         els.statusLabel.textContent = "PRÁVE VOĽNÉ";
@@ -1295,30 +1490,33 @@
         .map((b) => {
           const isNow = b.start <= now && b.end > now;
           const isPast = b.end <= now;
+          const isMine = b.member === currentUser;
           const mins = Math.max(1, Math.round((b.end - b.start) / 60000));
           const color = MEMBER_COLORS[b.member] || "#64748b";
           const initial = MEMBER_INITIALS[b.member] || b.member.slice(0, 1);
           const notePart = b.note ? ` · ${escapeHtml(b.note)}` : "";
 
+          let rightHtml = `<span class="lock-badge" title="Patrí účtu ${escapeHtml(b.member)}">🔒</span>`;
+          if (isMine) {
+            rightHtml = isNow
+              ? `<button type="button" class="btn-danger-ghost" data-action="release" data-id="${escapeHtml(b.id)}">Uvoľniť</button>`
+              : `<button type="button" class="btn-danger-ghost" data-action="delete" data-id="${escapeHtml(b.id)}" aria-label="Zmazať">✕</button>`;
+          }
+
           return `
             <div class="booking-item ${isNow ? "active" : ""} ${isPast ? "past" : ""}">
               <div class="booking-left">
-                <span class="avatar" style="background:${color}; width:34px; height:34px; flex-shrink:0;">${escapeHtml(initial)}</span>
+                <span class="avatar" style="background:${color}; width:34px; height:34px;">${escapeHtml(initial)}</span>
                 <div class="booking-meta">
                   <div class="booking-time">
                     ${fmtTime(b.start)} – ${fmtTime(b.end)}
                     ${isNow ? `<span class="badge now">TERAZ</span>` : ""}
+                    ${isMine ? `<span class="badge mine">TY</span>` : ""}
                   </div>
                   <div class="booking-desc">${escapeHtml(b.member)} · ${escapeHtml(b.activity)} (${mins} min)${notePart}</div>
                 </div>
               </div>
-              <div class="booking-right">
-                ${
-                  isNow
-                    ? `<button type="button" class="btn-danger-ghost" data-action="release" data-id="${escapeHtml(b.id)}">Uvoľniť</button>`
-                    : `<button type="button" class="btn-danger-ghost" data-action="delete" data-id="${escapeHtml(b.id)}" aria-label="Zmazať">✕</button>`
-                }
-              </div>
+              <div class="booking-right">${rightHtml}</div>
             </div>
           `;
         })
@@ -1368,7 +1566,8 @@
     }
 
     function renderAll() {
-      renderMembers();
+      if (!currentUser) return;
+      renderUserHeader();
       syncDateControls();
       updateLiveStatus(true);
       renderDaySchedule();
@@ -1378,13 +1577,44 @@
     // =========================================================================
     // 6. UDALOSTI
     // =========================================================================
-    els.memberPicker.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-member]");
+    els.loginMemberPicker.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-login-member]");
       if (!btn) return;
-      selectedMember = btn.dataset.member;
-      localStorage.setItem("wc_member", selectedMember);
-      renderMembers();
+      loginSelectedMember = btn.dataset.loginMember;
+      els.loginError.textContent = "";
+      renderLoginMembers();
+      els.loginPinInput.focus();
     });
+
+    els.loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const m = findMember(loginSelectedMember);
+      const enteredPin = els.loginPinInput.value.trim();
+
+      if (!m) {
+        els.loginError.textContent = "Vyber najprv svoj účet.";
+        return;
+      }
+      if (!enteredPin) {
+        els.loginError.textContent = "Zadaj 4-miestny kód.";
+        els.loginPinInput.focus();
+        return;
+      }
+      if (enteredPin !== m.pin) {
+        els.loginError.textContent = `Nesprávny kód pre účet ${m.name}.`;
+        els.loginPinInput.value = "";
+        els.loginPinInput.focus();
+        return;
+      }
+
+      els.loginError.textContent = "";
+      els.loginPinInput.value = "";
+      localStorage.setItem("wc_auth_member", m.name);
+      localStorage.setItem("wc_auth_pin", enteredPin);
+      loginWithSession(m.name);
+    });
+
+    els.logoutBtn.addEventListener("click", logout);
 
     els.durationChips.addEventListener("click", (e) => {
       const chip = e.target.closest("[data-min]");
@@ -1461,20 +1691,25 @@
       await createBooking(startMs, startMs + durationMin * 60000, els.noteInput.value);
     });
 
-    // Delegácia kliknutí na akčné tlačidlá (uvoľniť / zmazať / predĺžiť)
+    // Delegácia kliknutí na akčné tlačidlá (iba vlastné rezervácie)
     document.body.addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-action]");
-      if (!btn) return;
+      if (!btn || !currentUser) return;
       const { action, id } = btn.dataset;
       if (!id) return;
+
+      const b = bookingsMap[id];
+      if (!b || b.member !== currentUser) {
+        showToast("Môžeš upravovať alebo mazať iba vlastné rezervácie.", "error");
+        return;
+      }
 
       if (action === "release") {
         if (confirm("Naozaj ukončiť a uvoľniť záchod pre ostatných?")) {
           await releaseBooking(id);
         }
       } else if (action === "delete") {
-        const b = bookingsMap[id];
-        const label = b ? `${b.member} (${fmtTime(b.start)}–${fmtTime(b.end)})` : "túto rezerváciu";
+        const label = `${b.member} (${fmtTime(b.start)}–${fmtTime(b.end)})`;
         if (confirm(`Zmazať rezerváciu: ${label}?`)) {
           await deleteBooking(id);
         }
@@ -1484,11 +1719,10 @@
     });
 
     // Štart
-    els.formTime.value = toTimeInputValue(new Date());
-    initPinGate();
-    renderAll();
-    initFirebase();
-    setInterval(() => updateLiveStatus(false), 1000);
+    checkSavedSession();
+    setInterval(() => {
+      if (currentUser) updateLiveStatus(false);
+    }, 1000);
   </script>
 </body>
 </html>
